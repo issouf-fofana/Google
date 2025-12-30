@@ -1,0 +1,283 @@
+{% load fideles_tags %}
+{% load static %}
+
+<style>
+    .carte-badge-container {
+        width: 340px;
+        height: 216px;
+        background: white;
+        border: 2px solid #1E3A5F;
+        border-radius: 5px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        font-family: 'Arial', sans-serif;
+    }
+    .carte-header {
+        background: #1E3A5F;
+        color: white;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 26px;
+    }
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .logo {
+        width: 16px;
+        height: 16px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #1E3A5F;
+        font-size: 10px;
+    }
+    .header-text {
+        font-size: 8px;
+    }
+    .header-title {
+        font-weight: bold;
+        font-size: 9px;
+    }
+    .badge-fidele {
+        background: #DC3545;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 8px;
+        font-weight: bold;
+    }
+    .carte-body {
+        padding: 8px 12px;
+        display: flex;
+        height: 88px;
+    }
+    .photo-section {
+        width: 52px;
+        height: 52px;
+        border: 1.5px solid #1E3A5F;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-right: 8px;
+        background: #F0F0F0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .photo-section img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .photo-placeholder {
+        font-size: 7px;
+        color: #6C757D;
+        text-align: center;
+    }
+    .info-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+    }
+    .info-line {
+        margin-bottom: 4px;
+    }
+    .info-label {
+        font-size: 5px;
+        color: #6C757D;
+    }
+    .info-value {
+        font-size: 9px;
+        font-weight: bold;
+        color: #2C3E50;
+        margin-top: 1px;
+    }
+    .id-display {
+        font-size: 7px;
+        color: #6C757D;
+        font-family: monospace;
+    }
+    .name-display {
+        font-size: 12px;
+        font-weight: bold;
+        color: #1E3A5F;
+        text-transform: uppercase;
+        word-break: break-word;
+    }
+    .qr-section {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #D0D0D0;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 8px;
+        background: white;
+        flex-shrink: 0;
+    }
+    .qr-section img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .qr-placeholder {
+        font-size: 6px;
+        color: #6C757D;
+        text-align: center;
+    }
+    .carte-footer {
+        background: #DC3545;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 8px;
+        font-weight: bold;
+    }
+    .statut-badge {
+        display: inline-block;
+        padding: 1px 4px;
+        border-radius: 2px;
+        font-size: 7px;
+        font-weight: bold;
+    }
+    .statut-actif {
+        background: #28A745;
+        color: white;
+    }
+    .statut-inactif {
+        background: #DC3545;
+        color: white;
+    }
+    .statut-suspendu {
+        background: #FFC107;
+        color: #000;
+    }
+</style>
+
+<div class="carte-badge-container">
+    <!-- En-tête -->
+    <div class="carte-header">
+        <div class="logo-section">
+            <div class="logo">T</div>
+            <div class="header-text">
+                <div class="header-title">TRANSFIGURATION</div>
+                <div style="font-size: 6px;">GESTION DES FIDÈLES</div>
+            </div>
+        </div>
+        <div class="badge-fidele">FIDÈLE</div>
+    </div>
+    
+    <!-- Corps -->
+    <div class="carte-body">
+        <!-- Photo -->
+        <div class="photo-section">
+            {% if fidele.photo %}
+                <img src="{{ fidele.photo.url }}" alt="Photo">
+            {% else %}
+                <div class="photo-placeholder">PHOTO</div>
+            {% endif %}
+        </div>
+        
+        <!-- Informations -->
+        <div class="info-section">
+            <div class="info-line">
+                <div class="id-display">ID: {{ fidele.id_unique }}</div>
+            </div>
+            <div class="info-line">
+                <div class="name-display">
+                    {% comment %}Afficher depuis display_*, le modèle, ou les réponses{% endcomment %}
+                    {% if display_prenom %}
+                        {{ display_prenom|upper }}
+                    {% elif fidele.prenom %}
+                        {{ fidele.prenom|upper }}
+                    {% else %}
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                            {% if reponse.champ.libelle|lower == 'prénoms' or reponse.champ.libelle|lower == 'prénom' or reponse.champ.libelle|lower == 'prenom' %}
+                                {% if reponse.valeur %}{{ reponse.valeur|upper }}{% break %}{% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% if display_nom %}
+                        {{ display_nom|upper }}
+                    {% elif fidele.nom %}
+                        {{ fidele.nom|upper }}
+                    {% else %}
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                            {% if reponse.champ.libelle|lower == 'nom' %}
+                                {% if reponse.valeur %} {{ reponse.valeur|upper }}{% break %}{% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% comment %}Si toujours rien, afficher non renseigné{% endcomment %}
+                    {% if not display_prenom and not display_nom and not fidele.prenom and not fidele.nom %}
+                        {% with has_name=False %}
+                            {% for reponse in fidele.reponses_formulaires.all %}
+                                {% if reponse.champ.libelle|lower == 'nom' or reponse.champ.libelle|lower == 'prénoms' or reponse.champ.libelle|lower == 'prénom' %}
+                                    {% if reponse.valeur %}{% with has_name=True %}{% endwith %}{% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if not has_name %}NON RENSEIGNÉ{% endif %}
+                        {% endwith %}
+                    {% endif %}
+                </div>
+            </div>
+            {% if display_date_naissance %}
+            <div class="info-line">
+                <div class="info-label">Né(e) le:</div>
+                <div class="info-value">{{ display_date_naissance }}</div>
+            </div>
+            {% elif fidele.date_naissance %}
+            <div class="info-line">
+                <div class="info-label">Né(e) le:</div>
+                <div class="info-value">{{ fidele.date_naissance|date:"d/m/Y" }}</div>
+            </div>
+            {% endif %}
+            {% if display_lieu_naissance %}
+            <div class="info-line">
+                <div class="info-label">Lieu:</div>
+                <div class="info-value">{{ display_lieu_naissance|truncatewords:3 }}</div>
+            </div>
+            {% elif fidele.lieu_naissance %}
+            <div class="info-line">
+                <div class="info-label">Lieu:</div>
+                <div class="info-value">{{ fidele.lieu_naissance|truncatewords:3 }}</div>
+            </div>
+            {% endif %}
+            <div class="info-line">
+                <div class="info-label">Statut:</div>
+                <div class="info-value">
+                    <span class="statut-badge statut-{{ fidele.statut }}">
+                        {% if fidele.statut == 'actif' %}ACTIF{% elif fidele.statut == 'inactif' %}INACTIF{% else %}SUSPENDU{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QR Code -->
+        <div class="qr-section">
+            {% if qr_code_url %}
+                <img src="{{ qr_code_url }}" alt="QR Code">
+            {% else %}
+                <div class="qr-placeholder">QR CODE</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Pied de page -->
+    <div class="carte-footer">
+        TRANSFIGURATION
+    </div>
+</div>

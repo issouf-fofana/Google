@@ -1,0 +1,734 @@
+{% extends 'base.html' %}
+{% load fideles_tags %}
+
+{% block title %}Modifier mes informations - {{ fidele }} - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .modify-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1E3A8A 0%, #4169E1 50%, #87CEEB 100%);
+        padding: 40px 20px;
+    }
+    
+    .modify-card {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+    
+    .modify-header {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        padding: 30px;
+        color: white;
+    }
+    
+    .modify-header h2 {
+        margin: 0;
+    }
+    
+    .id-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 10px 20px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    
+    .modify-body {
+        padding: 40px;
+    }
+    
+    .info-display {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        border-left: 4px solid #366092;
+    }
+    
+    .info-item {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .info-item strong {
+        color: #2C3E50;
+        min-width: 200px;
+        display: inline-block;
+    }
+    
+    .text-muted {
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .section-title {
+        color: #366092;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 30px 0 20px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .mb-3 {
+        margin-bottom: 1.2rem !important;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 1.05rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #366092;
+        box-shadow: 0 0 0 3px rgba(54, 96, 146, 0.1);
+        outline: none;
+    }
+    
+    .form-control:hover {
+        border-color: #366092;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+    
+    select.form-control {
+        cursor: pointer;
+    }
+    
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.2rem;
+        margin-top: 30px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(54, 96, 146, 0.4);
+    }
+    
+    .form-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .form-section h5 {
+        color: #366092;
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #366092;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .form-section h5 i {
+        font-size: 1.3rem;
+    }
+    
+    .input-group-icon {
+        position: relative;
+    }
+    
+    .input-group-icon i {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        pointer-events: none;
+    }
+    
+    .input-group-icon .form-control {
+        padding-right: 45px;
+    }
+    
+    .photo-upload-area {
+        border: 2px dashed #366092;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    
+    .photo-upload-area:hover {
+        border-color: #2C3E50;
+        background: #f0f0f0;
+    }
+    
+    .photo-preview-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .photo-preview-container img {
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    .badge-container {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .info-display {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        border-left: 4px solid #366092;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .info-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e0e0;
+        transition: all 0.2s ease;
+    }
+    
+    .info-item:hover {
+        background: #f8f9fa;
+        padding-left: 10px;
+        border-radius: 5px;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="modify-container">
+    <div class="modify-card">
+        <div class="modify-header">
+            <h2><i class="bi bi-person-circle"></i> Mes informations</h2>
+            <div class="id-badge">
+                <i class="bi bi-shield-check"></i> {{ fidele.id_unique }}
+            </div>
+        </div>
+        
+        <div class="modify-body">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Affichage de la carte EN HAUT -->
+            <div class="form-section" style="margin-bottom: 30px;">
+                <h5><i class="bi bi-card-image"></i> Votre badge de fidèle</h5>
+                <div class="card-preview" style="border: 1px solid #e0e0e0; border-radius: 10px; overflow: auto; box-shadow: 0 5px 15px rgba(0,0,0,0.1); background: #f5f5f5; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 400px;">
+                    {% include 'fideles/carte_display_v2.html' %}
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <a href="{% url 'fideles:generer_carte_public' id_unique=fidele.id_unique %}" 
+                       class="btn btn-primary" 
+                       style="padding: 12px 30px; border-radius: 10px; text-decoration: none; display: inline-block; background: linear-gradient(135deg, #366092 0%, #2C3E50 100%); color: white; font-weight: 600;"
+                       download>
+                        <i class="bi bi-download"></i> Télécharger mon badge (PDF)
+                    </a>
+                </div>
+                <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #366092;">
+                    <p style="margin: 0; font-size: 0.9rem; color: #6c757d;">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Votre ID unique :</strong> <span style="font-family: monospace; font-weight: bold; color: #366092; font-size: 1.1rem;">{{ fidele.id_unique }}</span><br>
+                        Scannez le QR code sur votre badge pour accéder à vos informations en ligne.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Formulaire de modification des informations principales -->
+            <div class="form-section">
+                <h5><i class="bi bi-pencil-square"></i> Modifier les informations principales</h5>
+                <form method="post" enctype="multipart/form-data" id="mainInfoForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_main_info">
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="prenom" class="form-label"><strong>Prénom *</strong></label>
+                            <div class="input-group-icon">
+                                <input type="text" name="prenom" id="prenom" class="form-control" value="{{ fidele.prenom|default:'' }}" required placeholder="Votre prénom">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nom" class="form-label"><strong>Nom *</strong></label>
+                            <div class="input-group-icon">
+                                <input type="text" name="nom" id="nom" class="form-control" value="{{ fidele.nom|default:'' }}" required placeholder="Votre nom">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="date_naissance" class="form-label"><strong>Date de naissance</strong></label>
+                            <div class="input-group-icon">
+                                <input type="date" name="date_naissance" id="date_naissance" class="form-control" value="{% if fidele.date_naissance %}{{ fidele.date_naissance|date:'Y-m-d' }}{% endif %}">
+                                <i class="bi bi-calendar"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="lieu_naissance" class="form-label"><strong>Lieu de naissance</strong></label>
+                            <div class="input-group-icon">
+                                <input type="text" name="lieu_naissance" id="lieu_naissance" class="form-control" value="{{ fidele.lieu_naissance|default:'' }}" placeholder="Ville de naissance">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="sexe" class="form-label"><strong>Sexe</strong></label>
+                            <div class="input-group-icon">
+                                <select name="sexe" id="sexe" class="form-control">
+                                    <option value="">Sélectionnez...</option>
+                                    <option value="M" {% if fidele.sexe == 'M' %}selected{% endif %}>Masculin</option>
+                                    <option value="F" {% if fidele.sexe == 'F' %}selected{% endif %}>Féminin</option>
+                                </select>
+                                <i class="bi bi-gender-ambiguous"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="telephone" class="form-label"><strong>Téléphone</strong></label>
+                            <div class="input-group-icon">
+                                <input type="tel" name="telephone" id="telephone" class="form-control" value="{{ fidele.telephone|default:'' }}" placeholder="+33 6 12 34 56 78">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label"><strong>Email</strong></label>
+                            <div class="input-group-icon">
+                                <input type="email" name="email" id="email" class="form-control" value="{{ fidele.email|default:'' }}" placeholder="exemple@email.com">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profession" class="form-label"><strong>Profession</strong></label>
+                            <div class="input-group-icon">
+                                <input type="text" name="profession" id="profession" class="form-control" value="{{ fidele.profession|default:'' }}" placeholder="Votre profession">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="adresse" class="form-label"><strong>Adresse complète</strong></label>
+                            <textarea name="adresse" id="adresse" class="form-control" rows="2" placeholder="Rue, Code postal, Ville">{{ fidele.adresse|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="notes" class="form-label"><strong>Notes (optionnel)</strong></label>
+                            <textarea name="notes" id="notes" class="form-control" rows="2" placeholder="Informations complémentaires...">{{ fidele.notes|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="bi bi-save"></i> Enregistrer les modifications
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Modification de la photo -->
+                <div class="form-section">
+                    <h5><i class="bi bi-camera"></i> Modifier votre photo</h5>
+                    <form method="post" enctype="multipart/form-data" id="photoForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_photo">
+                        <div class="photo-upload-area">
+                            <div class="photo-preview-container">
+                                <div>
+                                    {% if fidele.photo %}
+                                    <img src="{{ fidele.photo.url }}" alt="Photo actuelle" style="width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 3px solid #366092;">
+                                    {% else %}
+                                    <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #e0e0e0 0%, #f0f0f0 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 3px solid #ccc;">
+                                        <i class="bi bi-person" style="font-size: 50px; color: #999;"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div style="flex: 1; min-width: 250px;">
+                                    <label for="photo" class="form-label" style="font-weight: 600; margin-bottom: 10px; display: block;">
+                                        <i class="bi bi-cloud-upload"></i> Sélectionner une nouvelle photo
+                                    </label>
+                                    <input type="file" name="photo" id="photo" accept="image/*" class="form-control" style="padding: 10px;">
+                                    <small class="text-muted" style="display: block; margin-top: 5px;">
+                                        <i class="bi bi-info-circle"></i> Formats acceptés: JPG, PNG, GIF. Taille max: 5MB
+                                    </small>
+                                    <button type="submit" class="btn btn-primary" style="margin-top: 15px; padding: 10px 25px; border-radius: 8px; width: 100%;">
+                                        <i class="bi bi-upload"></i> Mettre à jour la photo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="photoPreview" style="margin-top: 20px; display: none; text-align: center;">
+                            <p style="font-weight: 600; margin-bottom: 10px; color: #366092;">
+                                <i class="bi bi-eye"></i> Aperçu de la nouvelle photo:
+                            </p>
+                            <img id="previewImg" src="" alt="Aperçu" style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px; border: 3px solid #366092; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                        </div>
+                    </form>
+                </div>
+                
+            <!-- Formulaire de modification des informations complémentaires -->
+            {% if fidele.reponses_formulaires.all %}
+            <div class="form-section">
+                <h5><i class="bi bi-list-check"></i> Modifier les informations complémentaires</h5>
+                <form method="post" id="complementaryForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_complementary">
+                    <div class="row">
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                        <div class="col-md-6 mb-3">
+                            <label for="complementary_{{ reponse.champ.id }}" class="form-label">
+                                <strong>{{ reponse.champ.libelle }}</strong>
+                                {% if reponse.champ.obligatoire %}<span style="color: #dc3545;">*</span>{% endif %}
+                            </label>
+                            {% if reponse.champ.type_champ == 'textarea' %}
+                                <textarea 
+                                    name="complementary_{{ reponse.champ.id }}" 
+                                    id="complementary_{{ reponse.champ.id }}" 
+                                    class="form-control" 
+                                    rows="3"
+                                    {% if reponse.champ.obligatoire %}required{% endif %}
+                                >{{ reponse.valeur }}</textarea>
+                            {% else %}
+                                <input 
+                                    type="{% if reponse.champ.type_champ == 'email' %}email{% elif reponse.champ.type_champ == 'telephone' %}tel{% else %}text{% endif %}" 
+                                    name="complementary_{{ reponse.champ.id }}" 
+                                    id="complementary_{{ reponse.champ.id }}" 
+                                    class="form-control"
+                                    value="{{ reponse.valeur }}"
+                                    {% if reponse.champ.obligatoire %}required{% endif %}
+                                >
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="bi bi-save"></i> Enregistrer les informations complémentaires
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+            
+            <!-- Formulaire de modification dynamique -->
+            {% if champs %}
+            <div class="form-section">
+                <h5><i class="bi bi-file-earmark-text"></i> Formulaire de modification</h5>
+                <form method="post" id="modifyForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        {% for champ in champs %}
+                            {% if not champ.question_parent %}
+                                <div class="col-md-6 mb-3" data-champ-id="{{ champ.id }}">
+                                    <label for="champ_{{ champ.id }}" class="form-label">
+                                        <strong>{{ champ.libelle }}</strong>
+                                        {% if champ.obligatoire %}<span style="color: #dc3545;">*</span>{% endif %}
+                                    </label>
+                                    
+                                    {% if champ.type_champ == 'texte' %}
+                                        <input 
+                                            type="text" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control"
+                                            value="{% if reponses_existantes %}{{ reponses_existantes|get_item:champ.id }}{% endif %}"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >
+                                    {% elif champ.type_champ == 'textarea' %}
+                                        <textarea 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control" 
+                                            rows="3"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >{% if reponses_existantes %}{{ reponses_existantes|get_item:champ.id }}{% endif %}</textarea>
+                                    {% elif champ.type_champ == 'email' %}
+                                        <input 
+                                            type="email" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control"
+                                            value="{% if reponses_existantes %}{{ reponses_existantes|get_item:champ.id }}{% endif %}"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >
+                                    {% elif champ.type_champ == 'telephone' %}
+                                        <input 
+                                            type="tel" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control"
+                                            value="{% if reponses_existantes %}{{ reponses_existantes|get_item:champ.id }}{% endif %}"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >
+                                    {% elif champ.type_champ == 'boolean' %}
+                                        <div class="form-check">
+                                            <input 
+                                                class="form-check-input" 
+                                                type="radio" 
+                                                name="champ_{{ champ.id }}" 
+                                                id="champ_{{ champ.id }}_oui" 
+                                                value="Oui"
+                                                {% if reponses_existantes %}{% if reponses_existantes|get_item:champ.id == 'Oui' %}checked{% endif %}{% endif %}
+                                            >
+                                            <label class="form-check-label" for="champ_{{ champ.id }}_oui">Oui</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input 
+                                                class="form-check-input" 
+                                                type="radio" 
+                                                name="champ_{{ champ.id }}" 
+                                                id="champ_{{ champ.id }}_non" 
+                                                value="Non"
+                                                {% if reponses_existantes %}{% if reponses_existantes|get_item:champ.id == 'Non' %}checked{% endif %}{% endif %}
+                                            >
+                                            <label class="form-check-label" for="champ_{{ champ.id }}_non">Non</label>
+                                        </div>
+                                    {% elif champ.type_champ == 'select' %}
+                                        <select 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >
+                                            <option value="">Sélectionnez...</option>
+                                            {% for option in champ.get_options_list %}
+                                                {% if '|' in option %}
+                                                    {% with option|split:"|" as parts %}
+                                                    <option value="{{ parts|get_index:1|trim }}" {% if reponses_existantes %}{% if reponses_existantes|get_item:champ.id == parts|get_index:1|trim %}selected{% endif %}{% endif %}>
+                                                        {{ parts|get_index:1|trim }}
+                                                    </option>
+                                                    {% endwith %}
+                                                {% else %}
+                                                    <option value="{{ option|trim }}" {% if reponses_existantes %}{% if reponses_existantes|get_item:champ.id == option|trim %}selected{% endif %}{% endif %}>
+                                                        {{ option|trim }}
+                                                    </option>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </select>
+                                    {% elif champ.type_champ == 'checkbox' %}
+                                        {% for option in champ.get_options_list %}
+                                            {% if '|' in option %}
+                                                {% with option|split:"|" as parts %}
+                                                <div class="form-check">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        name="champ_{{ champ.id }}" 
+                                                        id="champ_{{ champ.id }}_{{ forloop.counter }}" 
+                                                        value="{{ parts|get_index:1|trim }}"
+                                                        {% if reponses_existantes %}{% if parts|get_index:1|trim in reponses_existantes|get_item:champ.id %}checked{% endif %}{% endif %}
+                                                    >
+                                                    <label class="form-check-label" for="champ_{{ champ.id }}_{{ forloop.counter }}">
+                                                        {{ parts|get_index:1|trim }}
+                                                    </label>
+                                                </div>
+                                                {% endwith %}
+                                            {% else %}
+                                                <div class="form-check">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        name="champ_{{ champ.id }}" 
+                                                        id="champ_{{ champ.id }}_{{ forloop.counter }}" 
+                                                        value="{{ option }}"
+                                                        {% if reponses_existantes %}{% if option in reponses_existantes|get_item:champ.id %}checked{% endif %}{% endif %}
+                                                    >
+                                                    <label class="form-check-label" for="champ_{{ champ.id }}_{{ forloop.counter }}">
+                                                        {{ option }}
+                                                    </label>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% empty %}
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    Aucun champ de modification configuré. Vos informations de base peuvent être modifiées ci-dessus.
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-submit">
+                            <i class="bi bi-check-circle"></i> Enregistrer les modifications
+                        </button>
+                        <a href="{% url 'dashboard:accueil_public' %}" class="btn btn-secondary" style="flex: 1; padding: 15px; border-radius: 10px; text-align: center; text-decoration: none;">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aucun formulaire de modification configuré. 
+                Contactez l'administrateur pour modifier vos informations.
+            </div>
+            <a href="{% url 'dashboard:accueil_public' %}" class="btn btn-secondary w-100">
+                <i class="bi bi-arrow-left"></i> Retour à l'accueil
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Gestion des questions liées (même logique que formulaire_dynamique.html)
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('modifyForm');
+        if (form) {
+            form.querySelectorAll('[data-champ-id]').forEach(function(parentGroup) {
+                const parentId = parentGroup.getAttribute('data-champ-id');
+                const parentInput = parentGroup.querySelector('input, select');
+                
+                if (parentInput) {
+                    parentInput.addEventListener('change', function() {
+                        const parentValue = this.value || (this.checked ? this.value : '');
+                        form.querySelectorAll(`[data-parent-id="${parentId}"]`).forEach(function(enfantGroup) {
+                            const condition = enfantGroup.getAttribute('data-condition');
+                            if (parentValue === condition || parentValue.includes(condition)) {
+                                enfantGroup.style.display = 'block';
+                            } else {
+                                enfantGroup.style.display = 'none';
+                            }
+                        });
+                    });
+                }
+            });
+        }
+        
+        // Empêcher le rechargement automatique de l'iframe lors du refresh de la page
+        const badgePreview = document.getElementById('badgePreview');
+        if (badgePreview) {
+            // Ajouter un timestamp pour éviter le cache
+            const originalSrc = badgePreview.src;
+            if (!originalSrc.includes('?')) {
+                badgePreview.src = originalSrc + '?t=' + Date.now();
+            }
+        }
+        
+        // Aperçu de la photo avant upload
+        const photoInput = document.getElementById('photo');
+        if (photoInput) {
+            photoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewDiv = document.getElementById('photoPreview');
+                        const previewImg = document.getElementById('previewImg');
+                        if (previewImg) {
+                            previewImg.src = e.target.result;
+                        }
+                        if (previewDiv) {
+                            previewDiv.style.display = 'block';
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    const previewDiv = document.getElementById('photoPreview');
+                    if (previewDiv) {
+                        previewDiv.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        // Soumission du formulaire de photo avec validation
+        const photoForm = document.getElementById('photoForm');
+        if (photoForm) {
+            photoForm.addEventListener('submit', function(e) {
+                const fileInput = document.getElementById('photo');
+                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner une photo');
+                    return false;
+                }
+                
+                const file = fileInput.files[0];
+                // Vérifier la taille (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    e.preventDefault();
+                    alert('La photo est trop volumineuse. Taille maximale: 5MB');
+                    return false;
+                }
+                
+                // Vérifier le type
+                if (!file.type.startsWith('image/')) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un fichier image (JPG, PNG, GIF)');
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+

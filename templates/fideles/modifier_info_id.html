@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier mes informations - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .modify-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1E3A8A 0%, #4169E1 50%, #87CEEB 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+    
+    .modify-card {
+        max-width: 500px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+    
+    .modify-header {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        padding: 40px;
+        color: white;
+        text-align: center;
+    }
+    
+    .modify-header .icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+    
+    .modify-body {
+        padding: 40px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        font-size: 1.1rem;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #366092;
+        box-shadow: 0 0 0 3px rgba(54, 96, 146, 0.1);
+        outline: none;
+    }
+    
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-top: 20px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(54, 96, 146, 0.4);
+    }
+    
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+        border-left: 4px solid #366092;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="modify-container">
+    <div class="modify-card">
+        <div class="modify-header">
+            <div class="icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <h2>Modifier vos informations</h2>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Entrez votre ID unique pour accéder à vos informations</p>
+        </div>
+        
+        <div class="modify-body">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_unique">
+                        <i class="bi bi-person-badge"></i> ID Unique
+                    </label>
+                    <input 
+                        type="text" 
+                        name="id_unique" 
+                        id="id_unique" 
+                        class="form-control" 
+                        placeholder="Ex: FID2024A1B2C3D4"
+                        required
+                        autofocus
+                    >
+                    <small class="text-muted">L'ID unique se trouve sur votre badge de fidèle</small>
+                </div>
+                
+                <button type="submit" class="btn btn-submit">
+                    <i class="bi bi-search"></i> Rechercher mes informations
+                </button>
+            </form>
+            
+            <div class="info-box">
+                <h6><i class="bi bi-info-circle"></i> Informations</h6>
+                <p style="margin: 0; font-size: 0.9rem; color: #6c757d;">
+                    Votre ID unique est l'identifiant qui figure sur votre badge de fidèle. 
+                    Il vous permet d'accéder et de modifier vos informations personnelles.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

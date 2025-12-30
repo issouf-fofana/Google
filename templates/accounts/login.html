@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Connexion - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1E3A8A 0%, #4169E1 50%, #87CEEB 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .login-container::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: moveBackground 20s linear infinite;
+    }
+    
+    @keyframes moveBackground {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+    }
+    
+    .login-card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 450px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .login-header {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        padding: 40px 30px;
+        text-align: center;
+        color: white;
+        position: relative;
+    }
+    
+    .login-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    }
+    
+    .login-header .logo {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .login-header h2 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.8rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .login-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+    
+    .login-body {
+        padding: 40px 35px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 0.95rem;
+    }
+    
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+    
+    .form-control:focus {
+        border-color: #366092;
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(54, 96, 146, 0.1);
+        outline: none;
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(54, 96, 146, 0.3);
+        margin-top: 10px;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(54, 96, 146, 0.4);
+        background: linear-gradient(135deg, #2C3E50 0%, #366092 100%);
+    }
+    
+    .btn-login:active {
+        transform: translateY(0);
+    }
+    
+    .role-info {
+        margin-top: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        border-left: 4px solid #366092;
+    }
+    
+    .role-info h5 {
+        color: #2C3E50;
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1rem;
+    }
+    
+    .role-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .role-badge {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .role-badge.super-admin {
+        background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+        color: white;
+    }
+    
+    .role-badge.admin {
+        background: linear-gradient(135deg, #F39C12 0%, #E67E22 100%);
+        color: white;
+    }
+    
+    .role-badge.user {
+        background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
+        color: white;
+    }
+    
+    .login-footer {
+        text-align: center;
+        padding: 25px;
+        background: #f8f9fa;
+        border-top: 1px solid #e0e0e0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+    }
+    
+    .input-icon {
+        position: relative;
+    }
+    
+    .input-icon i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .input-icon .form-control {
+        padding-left: 45px;
+    }
+    
+    @media (max-width: 576px) {
+        .login-card {
+            margin: 20px;
+            border-radius: 15px;
+        }
+        
+        .login-header {
+            padding: 30px 20px;
+        }
+        
+        .login-body {
+            padding: 30px 25px;
+        }
+        
+        .login-header .logo {
+            font-size: 2.5rem;
+        }
+        
+        .login-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            <h2>TRANSFIGURATION</h2>
+            <p>Système de gestion des fidèles</p>
+        </div>
+        
+        <div class="login-body">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{% if message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="id_username">
+                        <i class="bi bi-person"></i> Nom d'utilisateur
+                    </label>
+                    <div class="input-icon">
+                        <i class="bi bi-person-fill"></i>
+                        <input type="text" 
+                               name="username" 
+                               id="id_username" 
+                               class="form-control" 
+                               placeholder="Entrez votre nom d'utilisateur"
+                               required
+                               autofocus>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_password">
+                        <i class="bi bi-lock"></i> Mot de passe
+                    </label>
+                    <div class="input-icon">
+                        <i class="bi bi-lock-fill"></i>
+                        <input type="password" 
+                               name="password" 
+                               id="id_password" 
+                               class="form-control" 
+                               placeholder="Entrez votre mot de passe"
+                               required>
+                    </div>
+                </div>
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Nom d'utilisateur ou mot de passe incorrect.
+                </div>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </button>
+            </form>
+            
+            <div class="role-info">
+                <h5><i class="bi bi-info-circle"></i> Rôles disponibles</h5>
+                <p style="font-size: 0.9rem; color: #6c757d; margin-bottom: 10px;">
+                    Connectez-vous avec votre compte selon votre rôle :
+                </p>
+                <div class="role-badges">
+                    <span class="role-badge super-admin">
+                        <i class="bi bi-shield-check"></i> Super Admin
+                    </span>
+                    <span class="role-badge admin">
+                        <i class="bi bi-shield"></i> Admin
+                    </span>
+                    <span class="role-badge user">
+                        <i class="bi bi-person"></i> Utilisateur
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-footer">
+            <i class="bi bi-copyright"></i> 2024 TRANSFIGURATION - Tous droits réservés
+        </div>
+    </div>
+</div>
+{% endblock %}
+

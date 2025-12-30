@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load fideles_tags %}
+
+{% block title %}Inscription réussie - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+        padding: 40px 20px;
+    }
+    
+    .success-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .success-header {
+        background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+        padding: 40px;
+        color: white;
+        text-align: center;
+    }
+    
+    .success-icon {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    
+    .success-body {
+        padding: 40px;
+    }
+    
+    .badge-info {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin: 20px 0;
+        border-left: 4px solid #366092;
+    }
+    
+    .id-display {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #366092;
+        margin: 15px 0;
+        padding: 15px;
+        background: white;
+        border-radius: 10px;
+        display: inline-block;
+        border: 2px solid #366092;
+    }
+    
+    .badge-preview {
+        margin: 40px 0;
+        text-align: center;
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 15px;
+    }
+    
+    .badge-preview h4 {
+        color: #366092;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .pdf-viewer {
+        width: 100%;
+        max-width: 600px;
+        height: 400px;
+        border: 3px solid #366092;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        margin: 20px auto;
+        display: block;
+    }
+    
+    .btn-download {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-block;
+        margin: 10px;
+        transition: all 0.3s;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .btn-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(54, 96, 146, 0.4);
+        color: white;
+    }
+    
+    .info-box {
+        background: #e3f2fd;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+        border-left: 4px solid #2196F3;
+    }
+    
+    .info-box ul {
+        margin: 10px 0 0 0;
+        padding-left: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-header">
+            <div class="success-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <h1>Inscription réussie !</h1>
+            <p>Votre badge a été généré avec succès</p>
+        </div>
+        
+        <div class="success-body">
+            <div class="text-center">
+                <h3>Bienvenue {{ fidele.prenom }} {{ fidele.nom }} !</h3>
+            </div>
+            
+            <div class="badge-info text-center">
+                <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong><i class="bi bi-person-badge"></i> Votre identifiant unique :</strong></p>
+                <div class="id-display">
+                    <i class="bi bi-shield-check"></i> {{ fidele.id_unique }}
+                </div>
+                <p class="text-muted" style="margin-top: 15px;">
+                    <i class="bi bi-info-circle"></i> 
+                    Cet identifiant est unique et figure sur votre badge. Conservez-le précieusement.
+                </p>
+            </div>
+            
+            <div class="badge-preview">
+                <h4><i class="bi bi-card-image"></i> Votre badge de fidèle</h4>
+                <p class="text-muted">Votre badge contient toutes vos informations et un QR code pour accéder à vos données en ligne.</p>
+                
+                <div style="display: flex; justify-content: center; align-items: center; margin: 20px 0; padding: 40px; background: #f5f5f5; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); min-height: 400px;">
+                    {% if fidele %}
+                        {% include 'fideles/carte_display_v2.html' %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Impossible de charger les informations du badge.
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="{% url 'fideles:generer_carte_public' id_unique=fidele.id_unique %}" class="btn-download" download>
+                        <i class="bi bi-download"></i> Télécharger mon badge (PDF)
+                    </a>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h6><i class="bi bi-info-circle"></i> Informations importantes</h6>
+                <ul>
+                    <li><strong>ID Unique :</strong> {{ fidele.id_unique }} - Cet identifiant est visible sur votre badge</li>
+                    <li><strong>QR Code :</strong> Scannez le QR code sur votre badge pour accéder à toutes vos informations en ligne</li>
+                    <li><strong>Photo :</strong> Votre photo apparaît sur le badge si vous l'avez fournie</li>
+                    <li><strong>Conservation :</strong> Imprimez ou sauvegardez votre badge en lieu sûr</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Empêcher le rechargement automatique de l'iframe lors du refresh de la page
+    document.addEventListener('DOMContentLoaded', function() {
+        const badgePreview = document.getElementById('badgePreviewSuccess');
+        if (badgePreview) {
+            // Ajouter un timestamp pour éviter le cache
+            const originalSrc = badgePreview.src;
+            if (!originalSrc.includes('?')) {
+                badgePreview.src = originalSrc + '?t=' + Date.now();
+            }
+        }
+    });
+</script>
+{% endblock %}
+

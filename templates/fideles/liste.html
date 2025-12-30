@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des fidèles - TRANSFIGURATION{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Liste des fidèles</h1>
+    <div>
+        {% if user.can_create %}
+        <a href="{% url 'fideles:creer' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Nouveau fidèle
+        </a>
+        {% endif %}
+        {% if user.is_admin %}
+        <a href="{% url 'fideles:export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Exporter Excel
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Formulaire de recherche -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-search"></i> Recherche avancée</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Recherche</label>
+                {{ form.recherche }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Sexe</label>
+                {{ form.sexe }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Statut</label>
+                {{ form.statut }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date début</label>
+                {{ form.date_debut }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date fin</label>
+                {{ form.date_fin }}
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Rechercher
+                </button>
+                <a href="{% url 'fideles:liste' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Résultats -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5>Résultats ({{ total }} fidèle{{ total|pluralize }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID Unique</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Sexe</th>
+                        <th>Statut</th>
+                        <th>Date d'inscription</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fidele in page_obj %}
+                    <tr>
+                        <td><strong>{{ fidele.id_unique }}</strong></td>
+                        <td>{{ fidele.nom }}</td>
+                        <td>{{ fidele.prenom }}</td>
+                        <td>{{ fidele.get_sexe_display }}</td>
+                        <td>
+                            <span class="badge bg-{% if fidele.statut == 'actif' %}success{% elif fidele.statut == 'inactif' %}danger{% else %}warning{% endif %}">
+                                {{ fidele.get_statut_display }}
+                            </span>
+                        </td>
+                        <td>{{ fidele.date_inscription|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'fideles:detail' fidele.pk %}" class="btn btn-sm btn-primary" title="Voir">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if user.can_edit %}
+                            <a href="{% url 'fideles:modifier' fidele.pk %}" class="btn btn-sm btn-warning" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'fideles:carte' fidele.pk %}" class="btn btn-sm btn-info" title="Télécharger la carte">
+                                <i class="bi bi-card-image"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Aucun fidèle trouvé</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if request.GET.recherche %}&recherche={{ request.GET.recherche }}{% endif %}">Premier</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.recherche %}&recherche={{ request.GET.recherche }}{% endif %}">Précédent</a>
+                </li>
+                {% endif %}
+                
+                <li class="page-item active">
+                    <span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.recherche %}&recherche={{ request.GET.recherche }}{% endif %}">Suivant</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.recherche %}&recherche={{ request.GET.recherche }}{% endif %}">Dernier</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+

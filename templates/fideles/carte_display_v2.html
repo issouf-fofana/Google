@@ -1,0 +1,449 @@
+{% load fideles_tags %}
+{% load static %}
+
+<style>
+    .carte-badge-v2 {
+        width: 380px;
+        min-height: 240px;
+        height: auto;
+        {% if fidele.categorie_formulaire %}
+            {% if fidele.categorie_formulaire.nom|lower == 'enfant' %}
+                background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 30%, #4CAF50 60%, #66BB6A 100%);
+            {% elif fidele.categorie_formulaire.nom|lower == 'membre' %}
+                background: linear-gradient(135deg, #0D47A1 0%, #1565C0 30%, #1976D2 60%, #42A5F5 100%);
+            {% else %}
+                background: linear-gradient(135deg, #4A148C 0%, #6A1B9A 30%, #8E24AA 60%, #BA68C8 100%);
+            {% endif %}
+        {% else %}
+            background: linear-gradient(135deg, #0D47A1 0%, #1565C0 30%, #1976D2 60%, #42A5F5 100%);
+        {% endif %}
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        font-family: 'Arial', sans-serif;
+        color: white;
+        position: relative;
+        overflow: visible;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .carte-badge-v2::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    
+    .carte-header-v2 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .logo-badge-v2 {
+        width: 50px;
+        height: 50px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 24px;
+        color: #1E3A8A;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .header-text-v2 {
+        flex: 1;
+        margin-left: 15px;
+    }
+    
+    .header-title-v2 {
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 3px;
+    }
+    
+    .header-subtitle-v2 {
+        font-size: 9px;
+        opacity: 0.9;
+    }
+    
+    .badge-fidele-v2 {
+        background: rgba(255,255,255,0.25);
+        backdrop-filter: blur(10px);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: bold;
+        border: 1px solid rgba(255,255,255,0.3);
+        box-sizing: border-box;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .carte-body-v2 {
+        display: flex;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+        align-items: flex-start;
+        min-height: 0;
+    }
+    
+    .photo-section-v2 {
+        width: 80px;
+        height: 100px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(255,255,255,0.2);
+        border: 3px solid white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .photo-section-v2 img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0;
+        display: block;
+    }
+    
+    .photo-placeholder-v2 {
+        font-size: 10px;
+        color: rgba(255,255,255,0.7);
+        text-align: center;
+        padding: 10px;
+    }
+    
+    .info-section-v2 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4.5px;
+        min-width: 0;
+        overflow: hidden;
+        padding-bottom: 5px;
+    }
+    
+    .info-row-v2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        margin-bottom: 2px;
+    }
+    
+    .info-row-v2:last-child {
+        margin-bottom: 8px;
+    }
+    
+    .info-label-v2 {
+        font-size: 9px;
+        opacity: 0.8;
+        min-width: 55px;
+        flex-shrink: 0;
+    }
+    
+    .info-value-v2 {
+        font-size: 10px;
+        font-weight: normal;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .name-display-v2 {
+        font-size: 12px;
+        font-weight: normal;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.3;
+    }
+    
+    .id-display-v2 {
+        font-size: 10px;
+        opacity: 0.9;
+        font-family: monospace;
+        background: rgba(255,255,255,0.15);
+        padding: 4px 8px;
+        border-radius: 5px;
+        display: inline-block;
+        margin-bottom: 6px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .qr-container-v2 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    
+    .qr-section-v2 {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 10px;
+        padding: 5px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 80px;
+    }
+    
+    .qr-section-v2 img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+    
+    .qr-placeholder-v2 {
+        font-size: 8px;
+        color: #1E3A8A;
+        text-align: center;
+    }
+    
+    .carte-footer-v2 {
+        margin-top: 15px;
+        padding-top: 15px;
+        padding-bottom: 5px;
+        border-top: 1px solid rgba(255,255,255,0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 10;
+        min-height: 30px;
+        flex-shrink: 0;
+    }
+    
+    .statut-badge-v2 {
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: bold;
+        box-sizing: border-box;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: ellipsis;
+        display: inline-block !important;
+        max-width: 100%;
+        color: white !important;
+        text-transform: uppercase;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+        z-index: 10;
+    }
+    
+    .statut-actif-v2 {
+        background: rgba(40, 167, 69, 0.3);
+        border: 1px solid rgba(40, 167, 69, 0.5);
+        color: white !important;
+    }
+    
+    .statut-inactif-v2 {
+        background: rgba(220, 53, 69, 0.3);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        color: white !important;
+    }
+    
+    .statut-suspendu-v2 {
+        background: rgba(255, 193, 7, 0.3);
+        border: 1px solid rgba(255, 193, 7, 0.5);
+        color: white !important;
+    }
+    
+    .footer-text-v2 {
+        font-size: 10px;
+        opacity: 0.8;
+    }
+</style>
+
+<div class="carte-badge-v2">
+    <!-- En-tête -->
+    <div class="carte-header-v2">
+        <div class="logo-badge-v2">T</div>
+        <div class="header-text-v2">
+            <div class="header-title-v2">TRANSFIGURATION</div>
+            <div class="header-subtitle-v2">Gestion des Fidèles</div>
+        </div>
+        <div class="badge-fidele-v2">FIDÈLE</div>
+    </div>
+    
+    <!-- Corps -->
+    <div class="carte-body-v2">
+        <!-- Photo -->
+        <div class="photo-section-v2">
+            {% if fidele.photo %}
+                <img src="{{ fidele.photo.url }}" alt="Photo">
+            {% else %}
+                <div class="photo-placeholder-v2">PHOTO</div>
+            {% endif %}
+        </div>
+        
+        <!-- Informations -->
+        <div class="info-section-v2">
+            <!-- ID Unique -->
+            <div class="id-display-v2">ID: {{ fidele.id_unique }}</div>
+            
+            <!-- Nom -->
+            <div class="info-row-v2">
+                <span class="info-label-v2">Nom:</span>
+                <span class="info-value-v2">
+                    {% if display_nom %}
+                        {{ display_nom|upper }}
+                    {% elif fidele.nom %}
+                        {{ fidele.nom|upper }}
+                    {% else %}
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                            {% if reponse.champ.libelle|lower == 'nom' or reponse.champ.libelle|lower == 'name' %}
+                                {% if 'parent' not in reponse.champ.libelle|lower and 'tuteur' not in reponse.champ.libelle|lower %}
+                                    {% if reponse.valeur %}{{ reponse.valeur|upper }}{% else %}Non renseigné{% endif %}
+                                {% endif %}
+                            {% endif %}
+                        {% empty %}
+                            Non renseigné
+                        {% endfor %}
+                    {% endif %}
+                </span>
+            </div>
+            
+            <!-- Prénom -->
+            <div class="info-row-v2">
+                <span class="info-label-v2">Prénom:</span>
+                <span class="info-value-v2">
+                    {% if display_prenom %}
+                        {{ display_prenom|upper }}
+                    {% elif fidele.prenom %}
+                        {{ fidele.prenom|upper }}
+                    {% else %}
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                            {% if reponse.champ.libelle|lower == 'prénoms' or reponse.champ.libelle|lower == 'prénom' or reponse.champ.libelle|lower == 'prenom' or reponse.champ.libelle|lower == 'first name' %}
+                                {% if reponse.valeur %}{{ reponse.valeur|upper }}{% else %}Non renseigné{% endif %}
+                            {% endif %}
+                        {% empty %}
+                            Non renseigné
+                        {% endfor %}
+                    {% endif %}
+                </span>
+            </div>
+            
+            <!-- Sexe -->
+            <div class="info-row-v2">
+                <span class="info-label-v2">Sexe:</span>
+                <span class="info-value-v2">
+                    {% if display_sexe %}
+                        {% if display_sexe == 'M' or display_sexe|upper == 'MASCULIN' or display_sexe|upper|slice:":1" == 'M' %}Masculin
+                        {% elif display_sexe == 'F' or display_sexe|upper == 'FÉMININ' or display_sexe|upper == 'FEMININ' or display_sexe|upper|slice:":1" == 'F' %}Féminin
+                        {% else %}{{ display_sexe }}{% endif %}
+                    {% elif fidele.sexe == 'M' %}Masculin
+                    {% elif fidele.sexe == 'F' %}Féminin
+                    {% else %}
+                        {% for reponse in fidele.reponses_formulaires.all %}
+                            {% if reponse.champ.libelle|lower == 'sexe' or reponse.champ.libelle|lower == 'genre' %}
+                                {% if reponse.valeur %}
+                                    {% if reponse.valeur == 'M' or reponse.valeur|upper == 'MASCULIN' or reponse.valeur|upper|slice:":1" == 'M' %}Masculin
+                                    {% elif reponse.valeur == 'F' or reponse.valeur|upper == 'FÉMININ' or reponse.valeur|upper == 'FEMININ' or reponse.valeur|upper|slice:":1" == 'F' %}Féminin
+                                    {% else %}{{ reponse.valeur }}{% endif %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if not display_sexe and not fidele.sexe %}Non renseigné{% endif %}
+                    {% endif %}
+                </span>
+            </div>
+            
+            <!-- Commune / Lieu d'habitation -->
+            {% if display_commune %}
+            <div class="info-row-v2">
+                <span class="info-label-v2">Commune:</span>
+                <span class="info-value-v2">{{ display_commune }}</span>
+            </div>
+            {% else %}
+                {% for reponse in fidele.reponses_formulaires.all %}
+                    {% if reponse.champ.libelle|lower == 'commune' or reponse.champ.libelle|lower == 'lieu d\'habitation' or reponse.champ.libelle|lower == 'lieu habitation' or reponse.champ.libelle|lower == 'ville' or reponse.champ.libelle|lower == 'adresse' or reponse.champ.libelle|lower == 'residence' %}
+                        {% if reponse.valeur %}
+                        <div class="info-row-v2">
+                            <span class="info-label-v2">Commune:</span>
+                            <span class="info-value-v2">{{ reponse.valeur }}</span>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Téléphone -->
+            {% if display_telephone %}
+                <div class="info-row-v2">
+                    <span class="info-label-v2">Téléphone:</span>
+                    <span class="info-value-v2 telephone">{{ display_telephone }}</span>
+                </div>
+            {% elif fidele.telephone %}
+                <div class="info-row-v2">
+                    <span class="info-label-v2">Téléphone:</span>
+                    <span class="info-value-v2 telephone">{{ fidele.telephone }}</span>
+                </div>
+            {% else %}
+                {% for reponse in fidele.reponses_formulaires.all %}
+                    {% if reponse.champ.libelle|lower == 'téléphone' or reponse.champ.libelle|lower == 'telephone' or reponse.champ.libelle|lower == 'contact' or reponse.champ.libelle|lower == 'numéro' or reponse.champ.libelle|lower == 'numero' %}
+                        {% if reponse.valeur %}
+                        <div class="info-row-v2">
+                            <span class="info-label-v2">Téléphone:</span>
+                            <span class="info-value-v2 telephone">{{ reponse.valeur }}</span>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <!-- QR Code avec badge ACTIF en dessous -->
+        <div class="qr-container-v2">
+            <div class="qr-section-v2">
+                {% if qr_code_url %}
+                    <img src="{{ qr_code_url }}" alt="QR Code">
+                {% else %}
+                    <div class="qr-placeholder-v2">QR CODE</div>
+                {% endif %}
+            </div>
+            <!-- Badge ACTIF juste en bas du QR code -->
+            <div class="statut-badge-v2 statut-{{ fidele.statut }}-v2" style="margin-top: 8px; align-self: center;">
+                {% if fidele.statut == 'actif' %}ACTIF{% elif fidele.statut == 'inactif' %}INACTIF{% else %}SUSPENDU{% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pied de page -->
+    <div class="carte-footer-v2">
+        <div class="footer-text-v2">© 2025 TRANSFIGURATION</div>
+    </div>
+</div>
+

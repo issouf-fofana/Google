@@ -1,0 +1,692 @@
+{% extends 'base.html' %}
+{% load fideles_tags %}
+
+{% block title %}Formulaire - {{ categorie.nom }} - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1E3A8A 0%, #4169E1 50%, #87CEEB 100%);
+        padding: 40px 20px;
+    }
+    
+    .form-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        padding: 30px;
+        color: white;
+        text-align: center;
+    }
+    
+    .form-header h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+    
+    .form-body {
+        padding: 40px;
+    }
+    
+    /* Indicateur de progression */
+    .progress-indicator {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 10px;
+    }
+    
+    .progress-step {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        position: relative;
+        transition: all 0.3s;
+    }
+    
+    .progress-step.active {
+        background: #366092;
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .progress-step.completed {
+        background: #28a745;
+        color: white;
+    }
+    
+    .progress-step::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 100%;
+        width: 20px;
+        height: 2px;
+        background: #e0e0e0;
+        transform: translateY(-50%);
+    }
+    
+    .progress-step:last-child::after {
+        display: none;
+    }
+    
+    .progress-step.completed::after {
+        background: #28a745;
+    }
+    
+    /* Étapes du formulaire */
+    .form-step {
+        display: none;
+        animation: fadeIn 0.4s ease-in;
+    }
+    
+    .form-step.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .section-title {
+        color: #366092;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 30px 0 20px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #2C3E50;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-group label .required {
+        color: #dc3545;
+    }
+    
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #366092;
+        box-shadow: 0 0 0 3px rgba(54, 96, 146, 0.1);
+        outline: none;
+    }
+    
+    .form-check {
+        margin-bottom: 15px;
+    }
+    
+    /* Navigation */
+    .form-navigation {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        gap: 15px;
+    }
+    
+    .btn-nav {
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-prev {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-prev:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+    }
+    
+    .btn-next {
+        background: linear-gradient(135deg, #366092 0%, #2C3E50 100%);
+        color: white;
+        margin-left: auto;
+    }
+    
+    .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(54, 96, 146, 0.4);
+    }
+    
+    .btn-submit {
+        padding: 15px 40px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-left: auto;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+    
+    .help-text {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1><i class="bi bi-file-earmark-text"></i> Formulaire - {{ categorie.nom|upper }}</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Remplissez tous les champs obligatoires</p>
+        </div>
+        
+        <div class="form-body">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" id="dynamicForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {# Indicateur de progression #}
+                <div class="progress-indicator" id="progressIndicator">
+                    {# Sera rempli par JavaScript #}
+                </div>
+                
+                {# Conteneur pour toutes les étapes #}
+                <div id="formStepsContainer">
+                {% if champs %}
+                    {% for champ in champs %}
+                        {% if not champ.question_parent %}
+                            <div class="form-group" data-champ-id="{{ champ.id }}" data-main-field="true">
+                                <label for="champ_{{ champ.id }}">
+                                    {{ champ.libelle }}
+                                    {% if champ.obligatoire %}<span class="required">*</span>{% endif %}
+                                </label>
+                                
+                                {% if champ.type_champ == 'texte' or champ.type_champ == 'textarea' %}
+                                    {% if champ.type_champ == 'textarea' %}
+                                    <textarea 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control" 
+                                        rows="4"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    ></textarea>
+                                    {% else %}
+                                    <input 
+                                        type="text" 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                    {% endif %}
+                                
+                                {% elif champ.type_champ == 'email' %}
+                                    <input 
+                                        type="email" 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                
+                                {% elif champ.type_champ == 'telephone' %}
+                                    <input 
+                                        type="tel" 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                
+                                {% elif champ.type_champ == 'date' %}
+                                    <input 
+                                        type="date" 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                
+                                {% elif champ.type_champ == 'nombre' %}
+                                    <input 
+                                        type="number" 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                
+                                {% elif champ.type_champ == 'boolean' %}
+                                    <div class="form-check">
+                                        <input 
+                                            class="form-check-input" 
+                                            type="radio" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}_oui" 
+                                            value="Oui"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                        >
+                                        <label class="form-check-label" for="champ_{{ champ.id }}_oui">Oui</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input 
+                                            class="form-check-input" 
+                                            type="radio" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}_non" 
+                                            value="Non"
+                                        >
+                                        <label class="form-check-label" for="champ_{{ champ.id }}_non">Non</label>
+                                    </div>
+                                
+                                {% elif champ.type_champ == 'select' %}
+                                    <select 
+                                        name="champ_{{ champ.id }}" 
+                                        id="champ_{{ champ.id }}" 
+                                        class="form-control"
+                                        {% if champ.obligatoire %}required{% endif %}
+                                    >
+                                        <option value="">Sélectionnez...</option>
+                                        {% for option in champ.get_options_list %}
+                                            {% if '|' in option %}
+                                                {% with option|split:"|" as parts %}
+                                                <option value="{{ parts|get_index:1|trim }}">{{ parts|get_index:1|trim }}</option>
+                                                {% endwith %}
+                                            {% else %}
+                                                <option value="{{ option|trim }}">{{ option|trim }}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                
+                                {% elif champ.type_champ == 'checkbox' %}
+                                    {% for option in champ.get_options_list %}
+                                        {% if '|' in option %}
+                                            {% with option|split:"|" as parts %}
+                                            <div class="form-check">
+                                                <input 
+                                                    class="form-check-input" 
+                                                    type="checkbox" 
+                                                    name="champ_{{ champ.id }}" 
+                                                    id="champ_{{ champ.id }}_{{ forloop.counter }}" 
+                                                    value="{{ parts|get_index:1|trim }}"
+                                                >
+                                                <label class="form-check-label" for="champ_{{ champ.id }}_{{ forloop.counter }}">
+                                                    {{ parts|get_index:1|trim }}
+                                                </label>
+                                            </div>
+                                            {% endwith %}
+                                        {% else %}
+                                            <div class="form-check">
+                                                <input 
+                                                    class="form-check-input" 
+                                                    type="checkbox" 
+                                                    name="champ_{{ champ.id }}" 
+                                                    id="champ_{{ champ.id }}_{{ forloop.counter }}" 
+                                                    value="{{ option }}"
+                                                >
+                                                <label class="form-check-label" for="champ_{{ champ.id }}_{{ forloop.counter }}">
+                                                    {{ option }}
+                                                </label>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                
+                                {% elif champ.type_champ == 'fichier' %}
+                                    <div style="border: 2px dashed #366092; border-radius: 10px; padding: 20px; text-align: center; background: #f8f9fa;">
+                                        <input 
+                                            type="file" 
+                                            name="champ_{{ champ.id }}" 
+                                            id="champ_{{ champ.id }}" 
+                                            class="form-control"
+                                            accept="image/*"
+                                            {% if champ.obligatoire %}required{% endif %}
+                                            onchange="previewPhoto(this)"
+                                            style="margin-bottom: 10px;"
+                                        >
+                                        <div id="preview_{{ champ.id }}" style="margin-top: 10px; display: none;">
+                                            <p style="font-weight: 600; margin-bottom: 8px; color: #366092;">Aperçu de la photo :</p>
+                                            <img id="img_preview_{{ champ.id }}" src="" alt="Aperçu" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #366092; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                        </div>
+                                        <small class="text-muted" style="display: block; margin-top: 10px;">
+                                            <i class="bi bi-info-circle"></i> Formats acceptés: JPG, PNG, GIF. Taille maximale: 5MB
+                                        </small>
+                                    </div>
+                                
+                                {% endif %}
+                                
+                                {% if champ.aide %}
+                                    <div class="help-text">{{ champ.aide }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            {# Afficher les questions enfants si la condition est remplie #}
+                            {% for enfant in champ.questions_enfants.all %}
+                                {% if enfant.actif %}
+                                <div class="form-group question-enfant" 
+                                     data-parent-id="{{ champ.id }}" 
+                                     data-condition="{{ enfant.valeur_condition }}"
+                                     style="display: none; margin-left: 30px; border-left: 3px solid #366092; padding-left: 20px;">
+                                    <label for="champ_{{ enfant.id }}">
+                                        {{ enfant.libelle }}
+                                        {% if enfant.obligatoire %}<span class="required">*</span>{% endif %}
+                                    </label>
+                                    
+                                    {% if enfant.type_champ == 'texte' %}
+                                        <input 
+                                            type="text" 
+                                            name="champ_{{ enfant.id }}" 
+                                            id="champ_{{ enfant.id }}" 
+                                            class="form-control"
+                                            {% if enfant.obligatoire %}required{% endif %}
+                                        >
+                                    {% elif enfant.type_champ == 'textarea' %}
+                                        <textarea 
+                                            name="champ_{{ enfant.id }}" 
+                                            id="champ_{{ enfant.id }}" 
+                                            class="form-control" 
+                                            rows="3"
+                                            {% if enfant.obligatoire %}required{% endif %}
+                                        ></textarea>
+                                    {% endif %}
+                                    
+                                    {% if enfant.aide %}
+                                        <div class="help-text">{{ enfant.aide }}</div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Aucun champ de formulaire configuré pour cette catégorie. 
+                        Veuillez contacter l'administrateur.
+                    </div>
+                {% endif %}
+                </div>
+                
+                {# Navigation #}
+                <div class="form-navigation" id="formNavigation" style="display: none;">
+                    <button type="button" class="btn-nav btn-prev" id="btnPrev" style="display: none;">
+                        <i class="bi bi-arrow-left"></i> Précédent
+                    </button>
+                    <div style="flex: 1;"></div>
+                    <button type="button" class="btn-nav btn-next" id="btnNext">
+                        Suivant <i class="bi bi-arrow-right"></i>
+                    </button>
+                    <button type="submit" class="btn-nav btn-submit" id="btnSubmit" style="display: none;">
+                        <i class="bi bi-check-circle"></i> Valider l'inscription
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('dynamicForm');
+        const progressIndicator = document.getElementById('progressIndicator');
+        const formNavigation = document.getElementById('formNavigation');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnSubmit = document.getElementById('btnSubmit');
+        
+        // Compter les champs principaux (sans les enfants)
+        const formStepsContainer = document.getElementById('formStepsContainer');
+        const mainChamps = Array.from(formStepsContainer.querySelectorAll('[data-main-field="true"]'));
+        
+        // Si aucun champ, ne pas créer d'étapes
+        if (mainChamps.length === 0) {
+            return;
+        }
+        
+        const champsPerStep = 3; // Nombre de champs par étape
+        const totalSteps = Math.ceil(mainChamps.length / champsPerStep);
+        
+        let currentStep = 1;
+        
+        // Créer les étapes
+        const steps = [];
+        for (let i = 0; i < mainChamps.length; i += champsPerStep) {
+            const stepChamps = mainChamps.slice(i, i + champsPerStep);
+            const stepNumber = Math.floor(i / champsPerStep) + 1;
+            
+            // Créer un conteneur d'étape
+            const stepContainer = document.createElement('div');
+            stepContainer.className = 'form-step';
+            stepContainer.setAttribute('data-step', stepNumber);
+            if (stepNumber === 1) {
+                stepContainer.classList.add('active');
+            }
+            
+            // Déplacer les champs dans l'étape
+            stepChamps.forEach(champ => {
+                const champGroup = champ.closest('.form-group');
+                if (champGroup) {
+                    stepContainer.appendChild(champGroup);
+                    // Déplacer aussi les questions enfants associées
+                    const champId = champGroup.getAttribute('data-champ-id');
+                    const enfants = formStepsContainer.querySelectorAll(`[data-parent-id="${champId}"]`);
+                    enfants.forEach(enfant => {
+                        stepContainer.appendChild(enfant);
+                    });
+                }
+            });
+            
+            steps.push(stepContainer);
+            formStepsContainer.appendChild(stepContainer);
+        }
+        
+        // Supprimer les champs originaux qui ont été déplacés
+        mainChamps.forEach(champ => {
+            const champGroup = champ.closest('.form-group');
+            if (champGroup && champGroup.parentNode === formStepsContainer && !champGroup.closest('.form-step')) {
+                champGroup.remove();
+            }
+        });
+        
+        // Créer l'indicateur de progression
+        for (let i = 1; i <= totalSteps; i++) {
+            const stepIndicator = document.createElement('div');
+            stepIndicator.className = 'progress-step';
+            if (i === 1) {
+                stepIndicator.classList.add('active');
+            }
+            stepIndicator.textContent = i;
+            stepIndicator.setAttribute('data-step', i);
+            progressIndicator.appendChild(stepIndicator);
+        }
+        
+        // Afficher la navigation si plus d'une étape
+        if (totalSteps > 1 && mainChamps.length > 0) {
+            formNavigation.style.display = 'flex';
+        } else if (totalSteps <= 1) {
+            // Si une seule étape ou aucune, afficher directement le bouton submit
+            formNavigation.style.display = 'flex';
+            btnNext.style.display = 'none';
+            btnSubmit.style.display = 'flex';
+        }
+        
+        // Fonction pour mettre à jour l'affichage
+        function updateDisplay() {
+            // Masquer toutes les étapes
+            steps.forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Afficher l'étape courante
+            if (steps[currentStep - 1]) {
+                steps[currentStep - 1].classList.add('active');
+            }
+            
+            // Mettre à jour les indicateurs
+            document.querySelectorAll('.progress-step').forEach((indicator, index) => {
+                const stepNum = index + 1;
+                indicator.classList.remove('active', 'completed');
+                if (stepNum < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (stepNum === currentStep) {
+                    indicator.classList.add('active');
+                }
+            });
+            
+            // Gérer les boutons
+            btnPrev.style.display = currentStep > 1 ? 'flex' : 'none';
+            btnNext.style.display = currentStep < totalSteps ? 'flex' : 'none';
+            btnSubmit.style.display = currentStep === totalSteps ? 'flex' : 'none';
+        }
+        
+        // Bouton Précédent
+        btnPrev.addEventListener('click', function() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateDisplay();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+        
+        // Bouton Suivant
+        btnNext.addEventListener('click', function() {
+            // Valider les champs de l'étape courante
+            const currentStepElement = steps[currentStep - 1];
+            const requiredFields = currentStepElement.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value || (field.type === 'file' && !field.files.length)) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+                    field.style.borderColor = '#dc3545';
+                } else {
+                    field.classList.remove('is-invalid');
+                    field.style.borderColor = '';
+                }
+            });
+            
+            if (isValid && currentStep < totalSteps) {
+                currentStep++;
+                updateDisplay();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (!isValid) {
+                alert('Veuillez remplir tous les champs obligatoires de cette étape.');
+            }
+        });
+        
+        // Gestion des questions liées
+        form.querySelectorAll('[data-champ-id]').forEach(function(parentGroup) {
+            const parentId = parentGroup.getAttribute('data-champ-id');
+            const parentInput = parentGroup.querySelector('input, select');
+            
+            if (parentInput) {
+                parentInput.addEventListener('change', function() {
+                    const parentValue = this.value || (this.checked ? this.value : '');
+                    
+                    // Afficher/masquer les questions enfants
+                    form.querySelectorAll(`[data-parent-id="${parentId}"]`).forEach(function(enfantGroup) {
+                        const condition = enfantGroup.getAttribute('data-condition');
+                        if (parentValue === condition || parentValue.includes(condition)) {
+                            enfantGroup.style.display = 'block';
+                            const enfantInput = enfantGroup.querySelector('input, select, textarea');
+                            if (enfantInput && enfantGroup.querySelector('.required')) {
+                                enfantInput.required = true;
+                            }
+                        } else {
+                            enfantGroup.style.display = 'none';
+                            const enfantInput = enfantGroup.querySelector('input, select, textarea');
+                            if (enfantInput) {
+                                enfantInput.required = false;
+                                enfantInput.value = '';
+                            }
+                        }
+                    });
+                });
+            }
+        });
+        
+        // Initialiser l'affichage
+        updateDisplay();
+    });
+    
+    // Fonction pour prévisualiser la photo
+    function previewPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            const previewId = 'preview_' + input.id;
+            const imgId = 'img_preview_' + input.id;
+            
+            reader.onload = function(e) {
+                const previewDiv = document.getElementById(previewId);
+                const imgPreview = document.getElementById(imgId);
+                if (previewDiv && imgPreview) {
+                    imgPreview.src = e.target.result;
+                    previewDiv.style.display = 'block';
+                }
+            };
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}
+

@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - TRANSFIGURATION{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2"></i> Tableau de bord</h1>
+    <span class="text-muted">{{ user.get_role_display }}</span>
+</div>
+
+<!-- KPIs -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-value">{{ total_fideles }}</div>
+            <div class="kpi-label">Total des fidèles</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card" style="background: linear-gradient(135deg, #27AE60 0%, #229954 100%);">
+            <div class="kpi-value">{{ inscriptions_aujourdhui }}</div>
+            <div class="kpi-label">Inscriptions aujourd'hui</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card" style="background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);">
+            <div class="kpi-value">{{ inscriptions_mois }}</div>
+            <div class="kpi-label">Inscriptions ce mois</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%);">
+            <div class="kpi-value">{{ inscriptions_annee }}</div>
+            <div class="kpi-label">Inscriptions cette année</div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> Répartition par sexe
+            </div>
+            <div class="card-body">
+                <canvas id="sexeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill"></i> Répartition par statut
+            </div>
+            <div class="card-body">
+                <canvas id="statutChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart"></i> Répartition par tranche d'âge
+            </div>
+            <div class="card-body">
+                <canvas id="trancheAgeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> Inscriptions par jour (30 derniers jours)
+            </div>
+            <div class="card-body">
+                <canvas id="joursChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-month"></i> Inscriptions par mois (12 derniers mois)
+            </div>
+            <div class="card-body">
+                <canvas id="moisChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activité récente -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Activité récente
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID Unique</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Sexe</th>
+                                <th>Statut</th>
+                                <th>Date d'inscription</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fidele in activite_recente %}
+                            <tr>
+                                <td><strong>{{ fidele.id_unique }}</strong></td>
+                                <td>{{ fidele.nom }}</td>
+                                <td>{{ fidele.prenom }}</td>
+                                <td>{{ fidele.get_sexe_display }}</td>
+                                <td>
+                                    <span class="badge bg-{% if fidele.statut == 'actif' %}success{% elif fidele.statut == 'inactif' %}danger{% else %}warning{% endif %}">
+                                        {{ fidele.get_statut_display }}
+                                    </span>
+                                </td>
+                                <td>{{ fidele.date_inscription|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'fideles:detail' fidele.pk %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Aucun fidèle enregistré</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Données
+    const sexeData = {{ sexe_data|safe }};
+    const statutData = {{ statut_data|safe }};
+    const trancheAgeData = {{ tranche_age_data|safe }};
+    const joursData = {{ jours_data|safe }};
+    const moisData = {{ mois_data|safe }};
+
+    // Configuration commune
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    };
+
+    // Graphique sexe
+    new Chart(document.getElementById('sexeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: sexeData.labels,
+            datasets: [{
+                data: sexeData.data,
+                backgroundColor: ['#3498DB', '#E91E63'],
+            }]
+        },
+        options: chartOptions
+    });
+
+    // Graphique statut
+    new Chart(document.getElementById('statutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statutData.labels,
+            datasets: [{
+                data: statutData.data,
+                backgroundColor: ['#27AE60', '#E74C3C', '#F39C12'],
+            }]
+        },
+        options: chartOptions
+    });
+
+    // Graphique tranche d'âge
+    new Chart(document.getElementById('trancheAgeChart'), {
+        type: 'bar',
+        data: {
+            labels: trancheAgeData.labels,
+            datasets: [{
+                label: 'Nombre de fidèles',
+                data: trancheAgeData.data,
+                backgroundColor: '#366092',
+            }]
+        },
+        options: {
+            ...chartOptions,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Graphique jours
+    new Chart(document.getElementById('joursChart'), {
+        type: 'line',
+        data: {
+            labels: joursData.labels,
+            datasets: [{
+                label: 'Inscriptions',
+                data: joursData.data,
+                borderColor: '#366092',
+                backgroundColor: 'rgba(54, 96, 146, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            ...chartOptions,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Graphique mois
+    new Chart(document.getElementById('moisChart'), {
+        type: 'bar',
+        data: {
+            labels: moisData.labels,
+            datasets: [{
+                label: 'Inscriptions',
+                data: moisData.data,
+                backgroundColor: '#366092',
+            }]
+        },
+        options: {
+            ...chartOptions,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
+
+

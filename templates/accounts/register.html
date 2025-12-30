@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Créer un utilisateur - TRANSFIGURATION{% endblock %}
+
+{% block extra_css %}
+<style>
+    .role-info-box {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        border-left: 4px solid #366092;
+    }
+    
+    .role-option {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .role-option:hover {
+        border-color: #366092;
+        background-color: #f8f9fa;
+    }
+    
+    .role-option.super-admin {
+        border-left: 4px solid #E74C3C;
+    }
+    
+    .role-option.admin {
+        border-left: 4px solid #F39C12;
+    }
+    
+    .role-option.utilisateur {
+        border-left: 4px solid #3498DB;
+    }
+    
+    .role-option h6 {
+        margin: 0;
+        font-weight: 700;
+        color: #2C3E50;
+    }
+    
+    .role-option p {
+        margin: 5px 0 0 0;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-person-plus"></i> Créer un utilisateur</h1>
+    <a href="{% url 'dashboard:index' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-person-plus-fill"></i> Informations du nouvel utilisateur</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+        </form>
+        
+        <div class="role-info-box">
+            <h5><i class="bi bi-info-circle"></i> Informations sur les rôles</h5>
+            <div class="role-option super-admin">
+                <h6><i class="bi bi-shield-check"></i> Super Admin</h6>
+                <p>Accès complet : création, modification, suppression, export et gestion des utilisateurs</p>
+            </div>
+            <div class="role-option admin">
+                <h6><i class="bi bi-shield"></i> Admin</h6>
+                <p>Accès étendu : création, modification, export et gestion des utilisateurs (pas de suppression)</p>
+            </div>
+            <div class="role-option utilisateur">
+                <h6><i class="bi bi-person"></i> Utilisateur</h6>
+                <p>Accès limité : consultation uniquement, peut générer des cartes de fidèle</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
